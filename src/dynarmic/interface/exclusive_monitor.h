@@ -24,7 +24,10 @@ public:
     /// @param processor_count Maximum number of processors using this global
     ///                        exclusive monitor. Each processor must have a
     ///                        unique id.
-    explicit ExclusiveMonitor(size_t processor_count);
+    /// @param single_host_thread Set to true if all processors using this
+    ///                           monitor run on the same host thread, skipping
+    ///                           the spin lock.
+    explicit ExclusiveMonitor(size_t processor_count, bool single_host_thread = false);
 
     size_t GetProcessorCount() const;
 
@@ -74,6 +77,7 @@ private:
     void Unlock();
 
     friend volatile int* GetExclusiveMonitorLockPointer(ExclusiveMonitor*);
+    friend bool IsExclusiveMonitorSingleHostThread(ExclusiveMonitor*);
     friend size_t GetExclusiveMonitorProcessorCount(ExclusiveMonitor*);
     friend VAddr* GetExclusiveMonitorAddressPointer(ExclusiveMonitor*, size_t index);
     friend Vector* GetExclusiveMonitorValuePointer(ExclusiveMonitor*, size_t index);
@@ -83,6 +87,7 @@ private:
     SpinLock lock;
     std::vector<VAddr> exclusive_addresses;
     std::vector<Vector> exclusive_values;
+    bool single_host_thread;
 };
 
 }  // namespace Dynarmic

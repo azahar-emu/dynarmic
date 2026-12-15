@@ -798,6 +798,7 @@ TEST_CASE("A64: FMAXNM (example 2)", "[a64]") {
 TEST_CASE("A64: 128-bit exclusive read/write", "[a64]") {
     A64TestEnv env;
     ExclusiveMonitor monitor{1};
+    ExclusiveMonitor single_host_thread_monitor{1, true};
 
     A64::UserConfig conf;
     conf.callbacks = &env;
@@ -805,6 +806,10 @@ TEST_CASE("A64: 128-bit exclusive read/write", "[a64]") {
 
     SECTION("Global Monitor") {
         conf.global_monitor = &monitor;
+    }
+
+    SECTION("Global Monitor (single host thread)") {
+        conf.global_monitor = &single_host_thread_monitor;
     }
 
     A64::Jit jit{conf};

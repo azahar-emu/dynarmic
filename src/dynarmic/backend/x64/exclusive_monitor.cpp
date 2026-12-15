@@ -11,19 +11,23 @@
 
 namespace Dynarmic {
 
-ExclusiveMonitor::ExclusiveMonitor(size_t processor_count)
-        : exclusive_addresses(processor_count, INVALID_EXCLUSIVE_ADDRESS), exclusive_values(processor_count) {}
+ExclusiveMonitor::ExclusiveMonitor(size_t processor_count, bool single_host_thread)
+        : exclusive_addresses(processor_count, INVALID_EXCLUSIVE_ADDRESS), exclusive_values(processor_count), single_host_thread(single_host_thread) {}
 
 size_t ExclusiveMonitor::GetProcessorCount() const {
     return exclusive_addresses.size();
 }
 
 void ExclusiveMonitor::Lock() {
-    lock.Lock();
+    if (!single_host_thread) {
+        lock.Lock();
+    }
 }
 
 void ExclusiveMonitor::Unlock() {
-    lock.Unlock();
+    if (!single_host_thread) {
+        lock.Unlock();
+    }
 }
 
 bool ExclusiveMonitor::CheckAndClear(size_t processor_id, VAddr address) {

@@ -13,6 +13,10 @@ inline volatile int* GetExclusiveMonitorLockPointer(ExclusiveMonitor* monitor) {
     return &monitor->lock.storage;
 }
 
+inline bool IsExclusiveMonitorSingleHostThread(ExclusiveMonitor* monitor) {
+    return monitor->single_host_thread;
+}
+
 inline size_t GetExclusiveMonitorProcessorCount(ExclusiveMonitor* monitor) {
     return monitor->exclusive_addresses.size();
 }
