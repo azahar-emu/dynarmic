@@ -33,7 +33,11 @@ tsl::robin_set<IR::LocationDescriptor> BlockRangeInformation<ProgramCounterType>
             }
         }
     }
-    // TODO: EFFICIENCY: Remove ranges that are to be erased.
+    // Drop every invalidated block so that the range doesn't grow infinitely causing massive penalties
+    // later for further invalidations.
+    for (auto invalidate_interval : ranges) {
+        block_ranges.erase(invalidate_interval);
+    }
     return erase_locations;
 }
 
